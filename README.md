@@ -1,75 +1,93 @@
-# StockRadar
+# StockRadar v1.0
 
-### Run your shop. Grow your business.
+**Run your shop. Grow your business.**
 
-**Simple inventory management and intelligent business insights for African retailers.**
+Inventory intelligence and capital recovery for small African retailers.
 
-![React](https://img.shields.io/badge/Frontend-React-087FFF) ![FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688) ![Firebase](https://img.shields.io/badge/Database-Firestore-FFCA28) ![Status](https://img.shields.io/badge/Status-Working%20prototype-blue)
+![Version](https://img.shields.io/badge/version-1.0-blue) ![Status](https://img.shields.io/badge/status-live-brightgreen) ![Languages](https://img.shields.io/badge/languages-English%20%7C%20Kiswahili-blue)
 
-## About StockRadar
+## Live application
 
-StockRadar is an independent software project designed to help small retailers, kiosks and local shop owners manage their stock, record sales and reduce avoidable inventory losses.
+🚀 **[Launch StockRadar](https://stockradar-ashy.vercel.app/)**
 
-Small businesses need to know what is selling, what is running out and which products may expire before they are sold. StockRadar brings this information together in a simple, mobile-friendly interface, turning inventory data into practical everyday advice.
+Create a shop account and explore the application using sample inventory.
+
+## About
+
+StockRadar helps small shops understand what is selling, what is running out and where money is tied up in unsold stock. It combines everyday inventory and sales management with practical recommendations, without requiring technical expertise.
 
 **Built for Africa. Designed for simplicity.**
 
-## Key features
+## Features
 
-| Feature | Business benefit |
+| Feature | Business value |
 | --- | --- |
-| Daily dashboard | See today's sales, gross profit, units sold and best sellers. |
-| Quick sales | Find products, adjust quantities and record customer purchases. |
-| Stock management | Add products, monitor quantities, prices and expiry dates. |
-| Stock alerts | Identify slow-selling products, expiry risks and potential restocking needs. |
-| Special offers | Set discounts and track sales and inventory cost recovered during an offer. |
-| Business advice | Receive practical recommendations based on inventory and sales data. |
-| Reports | Review daily performance and access detailed demand forecasts. |
-| Language support | Switch between English and Kiswahili; full translation is in progress. |
-| Mobile-friendly design | Use large touch controls, bottom navigation and a persistent basket during sales. |
+| Daily dashboard | Monitor sales, gross profit, units sold and best sellers. |
+| Inventory management | Manage quantities, costs, prices and expiry dates. |
+| Quick sales | Record purchases through a shopping basket and reverse recorded sales when needed. |
+| Stock intelligence | Identify slow-moving stock, expiry risks and restocking needs. |
+| Capital recovery | Create cost-aware discounts and track recovery campaign performance. |
+| Demand forecasting | Explore estimated demand, revenue and stock risks. |
+| Business reports | Review daily performance and capital invested in inventory. |
+| Private shop accounts | Keep each shop's inventory and sales separate. |
+| Localization | Switch between English and Kiswahili. |
+| Responsive design | Use the application on desktop and mobile browsers. |
 
-## How it works
+## Application overview
 
-StockRadar has three main sections:
+- **Home / Mwanzo:** Daily business performance and actionable advice.
+- **My Stock / Bidhaa:** Products, sales basket, stock details and special offers.
+- **Reports / Ripoti:** Business performance and detailed forecasts.
 
-- **Home:** Understand how the shop is performing today and see what needs attention.
-- **My Stock:** Manage products, record sales and create special offers.
-- **Reports:** Review business performance and explore detailed forecasts when needed.
-
-The everyday sales workflow is deliberately simple: **Find a product → Add the quantity → Complete the sale.**
-
-StockRadar records sales; it does not process or verify customer payments.
+![StockRadar application overview](docs/stockradar-overview.png)
 
 ## Technology stack
 
 | Layer | Technology |
 | --- | --- |
 | Frontend | React, Vite, CSS |
-| Backend | Python, FastAPI |
+| Backend | Python, FastAPI, Pydantic |
+| Authentication | Firebase Authentication |
 | Database | Firebase Cloud Firestore |
-| Forecasting | Historical sales averages and holdout validation |
+| Analytics | Historical sales averages, inventory risk heuristics and holdout validation |
+| Hosting | Vercel (frontend and backend) |
 | Version control | Git and GitHub |
-
-The application uses Tanzanian shillings (TSh) and East Africa Time for local-day reporting.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    A[Shop owner] --> B[React web application]
-    B --> C[FastAPI REST API]
-    C --> D[(Cloud Firestore)]
-    C --> E[Inventory analysis and forecasting]
-    E --> C
+    U[Shop owner] --> W[React frontend]
+    W --> A[Firebase Authentication]
+    W -->|REST API and bearer token| B[FastAPI backend]
+    B -->|Verify ID token| A
+    B -->|Shop-scoped operations| D[(Cloud Firestore)]
+    B --> F[Inventory analysis and forecasting]
 ```
+
+- Web application: https://stockradar-ashy.vercel.app/
+- Backend health endpoint: https://stockradar-backend.vercel.app/
+- Currency: Tanzanian shillings (TSh).
+- Daily reporting timezone: East Africa Time (Africa/Dar_es_Salaam).
+
+## Security and data isolation
+
+- Firebase email/password authentication and server-side ID token verification.
+- Private inventory and sales operations scoped to the authenticated shop owner's UID.
+- Firestore rules deny direct client database access; the backend uses the Admin SDK.
+- Transactional checkout, restocking and sale reversal operations.
+- Input validation, configurable CORS and per-process API rate limiting.
+- Service-account credentials and environment-specific configuration excluded from version control.
+
+These controls have undergone local functional and cross-account checks, but are not a substitute for an independent security audit. The in-memory rate limiter is not a distributed quota across serverless instances.
 
 ## Getting started locally
 
 ### Prerequisites
 
-- Python 3, Node.js and npm
-- A Firebase project with Cloud Firestore enabled
-- Firebase Admin SDK credentials for a disposable development project
+- Python 3.11 (development environment used for the backend).
+- Node.js 24 and npm (development environment used for the frontend).
+- A separate Firebase development project with Firestore, email/password Authentication and a registered web application.
 
 ### 1. Clone the repository
 
@@ -78,72 +96,107 @@ git clone https://github.com/Gablufie/stockradar.git
 cd stockradar
 ```
 
-### 2. Start the backend
+### 2. Configure and start the backend
 
 ```bash
 cd backend
 python3 -m venv venv
 source venv/bin/activate
-pip install fastapi uvicorn firebase-admin pydantic
+python -m pip install -r requirements.txt
 ```
 
-Configure Firebase Admin SDK credentials using the existing backend configuration. For the local service-account setup, place your own `serviceAccountKey.json` in the backend directory. Never commit this file or other private credentials.
+Place your development Firebase service-account JSON in `backend/serviceAccountKey.json`, or configure `FIREBASE_SERVICE_ACCOUNT_JSON` securely in the environment. Never commit service-account credentials. Apply the repository's `firestore.rules` to your development Firestore project.
 
 ```bash
 uvicorn main:app --reload
 ```
 
-The API runs at `http://127.0.0.1:8000` by default. Interactive API documentation is available at `/docs`.
+The backend runs at `http://127.0.0.1:8000` by default.
 
-### 3. Start the frontend
+### 3. Configure and start the frontend
 
-Open a separate terminal from the repository root:
+In another terminal, from the repository root:
 
 ```bash
 cd frontend
-npm install
+npm ci
+cp .env.example .env.local
+```
+
+Edit `.env.local` with your Firebase web app configuration:
+
+```dotenv
+VITE_API_BASE=http://127.0.0.1:8000
+VITE_FIREBASE_API_KEY=your_firebase_api_key
+VITE_FIREBASE_AUTH_DOMAIN=your_project.firebaseapp.com
+VITE_FIREBASE_PROJECT_ID=your_project_id
+VITE_FIREBASE_APP_ID=your_firebase_app_id
+```
+
+Ensure the development host is authorized in Firebase Authentication when required. Do not put Admin SDK credentials in any `VITE_` variable.
+
+```bash
 npm run dev
 ```
 
-Open `http://localhost:5173` in your browser. If needed, set `VITE_API_BASE=http://127.0.0.1:8000` in your local frontend environment configuration.
+Open `http://localhost:5173`.
+
+### Deployment configuration
+
+The frontend and backend are deployed as separate Vercel projects using their respective root directories. Configure the frontend variables above with the deployed API URL and the backend variables below through the hosting environment:
+
+| Backend variable | Purpose |
+| --- | --- |
+| `FIREBASE_SERVICE_ACCOUNT_JSON` | Private Firebase Admin SDK credentials |
+| `CORS_ORIGINS` | Comma-separated permitted frontend origins |
+| `API_RATE_LIMIT` | Per-user, per-process request limit per minute (default: 180) |
 
 ## Testing
 
-Run the forecast unit tests from the backend directory:
+Backend (with development environment activated):
 
 ```bash
-python -m unittest test_forecast -v
+cd backend
+python -m unittest discover -v
+python -m pip check
 ```
 
-Run the frontend production build from the frontend directory:
+Frontend (from repository root):
 
 ```bash
+cd frontend
 npm run build
+npm audit
 ```
 
-Development testing has included six forecast unit tests, successful frontend production builds, mobile browser emulation and a demonstrated quick-sale checkout. Use disposable test inventory to verify stock updates, undo, expiry restrictions, insufficient stock, special offers and daily reporting.
+Development checks have included six forecasting unit tests, successful frontend builds, authentication, checkout and cross-account access tests. Use disposable accounts and inventory when testing production workflows.
 
 ## Development status and roadmap
 
-StockRadar is a working prototype, not yet a production-ready service.
+StockRadar v1.0 is a live, independently developed prototype available for evaluation.
 
-- [x] Core inventory and sales management
-- [x] Inventory analysis and demand forecasting
-- [x] Persistent special offers
-- [x] Simplified dashboard and navigation
-- [x] Responsive mobile interface and quick sales
-- [ ] Complete English and Kiswahili localization
-- [ ] Authentication and private shop accounts
-- [ ] Security hardening and integration testing
-- [ ] Online deployment
-- [ ] Usability testing with local shop owners
+- [x] Inventory and quick sales
+- [x] Stock risk analysis and demand forecasting
+- [x] Capital recovery campaigns
+- [x] English and Kiswahili interface
+- [x] Responsive web application
+- [x] Authentication and shop-level isolation
+- [x] Cloud deployment
+- [ ] Further production testing and security review
+- [ ] Structured usability testing with local retailers
+- [ ] Public interactive demo with isolated sample data
+- [ ] Downloadable Android APK
 
-### Current limitations
+## Limitations
 
-Inventory risk scores are heuristic and forecasts are estimates, not guarantees. Simulated demonstration data is separate from live inventory. Checkout uses transactions, but other inventory operations require further concurrency review. Authentication, shop-level data isolation and comprehensive security testing remain pending. Do not use the current prototype with real confidential business data or expose its unauthenticated API publicly.
+Forecasts are estimates based on available sales history, not guarantees. Risk scores use heuristic rules. Gross profit does not deduct operating expenses. StockRadar records sales but does not process or verify customer payments. Internet access is required for normal operation. Production monitoring, backup procedures and broader security validation remain areas for improvement.
 
-## Project philosophy
+## Feedback
 
-Technology should simplify the work of a shop owner, not create more work. StockRadar prioritizes clear language, accessible controls and useful recommendations over unnecessary complexity.
+Suggestions and bug reports are welcome through [GitHub Issues](https://github.com/Gablufie/stockradar/issues). Please do not include private business information or credentials in public reports.
 
-Developed independently as a software engineering portfolio project by [Gablufie](https://github.com/Gablufie).
+## Author
+
+Developed independently by [Gablufie](https://github.com/Gablufie) as a software engineering portfolio project focused on practical African business solutions.
+
+**Built for Africa. Designed for simplicity.**
